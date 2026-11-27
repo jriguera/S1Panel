@@ -1,0 +1,179 @@
+# s1panel (Go) config converted from /etc/s1panel/default.json.
+# Commented lines show the other settings with their default values.
+
+themes:
+  # upstream "theme": "themes/system/portrait.json"
+  dirs: [/etc/s1panel/themes/system]
+  default: portrait
+  # Upstream "theme_list" is not needed: every <name>.json in dirs can be picked
+  # by name (--theme NAME or the API).
+
+engine:
+  poll: 1s                         # upstream "poll": 500; default 1s (frames with unchanged values are skipped)
+  # min_screen_time: 10s
+
+lcd:
+  # enabled: true
+  device: "1-8"                    # upstream "device": "1-8:1.1" (USB port 1-8, interface 1)
+  interface: 1
+  # vendor_id: 0x04d9
+  # product_id: 0xfd01
+  width: 320                       # upstream canvas.width
+  height: 170                      # upstream canvas.height (RGB16_565 is fixed)
+  keepalive: 1600ms                # upstream "refresh": 1600 
+  debug_update: false
+  # Upstream "portrait": true is taken from the theme JSON.
+
+led:
+  # enabled: true
+  device: /dev/s1panel-led         # upstream led_config.device; "auto" finds the CH340
+  # vendor_id: 0x1a86
+  # product_id: 0x7523
+  # usb_path: ""                   # pick the CH340 by USB port when several exist
+  # Optional; each set field overrides the theme's led_config, the API overrides both.
+  # Names: rainbow, breathing, colors, off, auto, ignore (or numbers 1..6).
+  theme: breathing                 # upstream led_config.theme: 2
+  intensity: 3                     # 1..5
+  speed: 3                         # 1..5
+
+# fonts:
+#   dirs: [/usr/share/fonts]
+#   fallback: Arial
+#   families:                      # adds to/overrides the built-in table
+#     MyFont:
+#       regular: MyFont-Regular.ttf
+#       bold: MyFont-Bold.ttf
+#       italic: MyFont-Italic.ttf
+#       bold_italic: MyFont-BoldItalic.ttf
+
+# icons:
+#   dirs: [/usr/share/s1panel/icons, /etc/s1panel/icons]
+#   cache: /var/cache/s1panel/icons
+#   online: true
+
+# Relative exec commands (bin/*.sh) are resolved here, like upstream's /etc/s1panel cwd.
+scripts_dir: /etc/s1panel
+
+# reload:
+#   watch: false
+#   debounce: 2s
+
+api:
+  # enabled: true
+  # Upstream "listen": "0.0.0.0:8181" was the GUI; here it is the control API.
+  # Default is a Unix socket: /run/s1panel/api.sock:0660
+  listen: 0.0.0.0:8181
+  # token: ""                      # set one when listening on TCP
+
+# Upstream "widgets" is not needed: all widgets are built in.
+# Upstream "module"/"config" become "type" plus inline fields; max_points -> history.
+sensors:
+  - type: clock
+  - type: calendar
+  - type: cpu_usage
+    history: 300
+  - type: cpu_temp
+    history: 300
+    fahrenheit: false
+  - type: cpu_power
+    history: 300
+  - type: memory
+    history: 300
+
+  - type: exec
+    name: uptime
+    command: >-
+      awk '{print int($1/86400)" days, "int(($1%86400)/3600)" h, "int(($1%3600)/60)" min"}' /proc/uptime
+    timeout: 5000                  # ms
+    # csv: false
+    # separator: ","
+    # lines: 0                     # 0 = all lines
+  - type: exec
+    name: journal
+    command: bin/journal-syslog.sh 33 podman
+    timeout: 5000
+  - type: exec
+    name: systemd_failed
+    command: bin/systemd-failed.sh
+    csv: true
+    separator: ";"
+    timeout: 10000
+  - type: exec
+    name: filesystems
+    command: bin/filesystem-usage.sh
+    csv: true
+    separator: ";"
+    timeout: 10000
+  - type: exec
+    name: load_history
+    command: bin/load-history.sh
+    csv: true
+    separator: ";"
+    timeout: 5000
+  - type: exec
+    name: top_procs
+    command: bin/top-procs.sh
+    csv: true
+    separator: ";"
+    timeout: 5000
+
+  - type: network
+    interface: enp1s0
+    history: 300
+    # scaling: 0
+  - type: exec
+    name: netinfo_enp1s0
+    command: bin/network-info.sh enp1s0
+    csv: true
+    separator: ";"
+    timeout: 5000
+  - type: network
+    interface: wg0
+    history: 300
+  - type: exec
+    name: netinfo_wg0
+    command: bin/network-info.sh wg0
+    csv: true
+    separator: ";"
+    timeout: 5000
+  - type: network
+    interface: vpnbr0
+    history: 300
+  - type: exec
+    name: netinfo_vpnbr0
+    command: bin/network-info.sh vpnbr0
+    csv: true
+    separator: ";"
+    timeout: 5000
+
+  - type: space
+    name: "1"
+    mount_point: /
+    history: 300
+  - type: space
+    name: "2"
+    mount_point: /nix
+    history: 300
+  - type: space
+    name: "3"
+    mount_point: /mnt/data
+    history: 300
+  - type: space
+    name: "4"
+    mount_point: /.swapvol
+    history: 300
+  - type: space
+    name: "5"
+    mount_point: /persist
+    history: 300
+
+  - type: systemd
+    name: services
+    services: [systemd-networkd, hostapd, dnsmasq, adguardhome, jellyfin]
+    strip_prefix: ""
+
+  # - type: weather
+  #   name: ""                     # city
+  #   country: ""
+  #   forecast: 0
+  #   imperial: false

@@ -1,0 +1,138 @@
+# s1panel full reference config: every setting with its DEFAULT value.
+# An empty file gives exactly this. Durations use Go syntax: 500ms, 1s, 1m30s.
+#
+# Timing at a glance:
+#   engine.poll    how often the screen is re-rendered (sensors sampled, widgets drawn,
+#                  changed areas sent). Frames whose values did not change are skipped.
+#   lcd.keepalive  the panel must hear from us at least this often: after this much
+#                  silence a time-sync packet is sent, so it does not show
+#                  "Disconnection...". Screen updates count as activity. Keep it < ~3s.
+#                  (The panel clock is also resynced every 60s while busy; not a setting.)
+#   widget "refresh" (theme JSON, per widget): how often that widget's sensor value is
+#                  re-read; it never redraws faster than engine.poll.
+
+themes:
+  # Directories searched for <name>.json (first match wins).
+  dirs: [/etc/s1panel/themes]
+  # Theme used at start. A name from dirs, or a path to a .json file.
+  # Overridden by --theme, and by the API until reload/restart.
+  default: portrait
+
+engine:
+  # Render tick (see above). Lower = smoother charts, more CPU.
+  poll: 1s
+  # Minimum time a screen stays shown, whatever its theme "duration" says.
+  min_screen_time: 10s
+
+lcd:
+  # Drive the LCD at all.
+  enabled: true
+  # "auto" finds the panel by vendor/product id, or a USB port path such as "1-8".
+  device: auto
+  vendor_id: 0x04d9
+  product_id: 0xfd01
+  # USB interface number of the LCD (upstream "1-8:1.1" -> device 1-8, interface 1).
+  interface: 1
+  # Device size in pixels (landscape); orientation comes from the theme.
+  width: 320
+  height: 170
+  # Max LCD silence before a time-sync packet (see above).
+  keepalive: 1600ms
+  # Outline every partial update on screen (debugging).
+  debug_update: false
+
+led:
+  # Drive the LED strip at all.
+  enabled: true
+  # "auto" finds the CH340 serial adapter, or a tty path such as /dev/ttyUSB0.
+  device: auto
+  vendor_id: 0x1a86
+  product_id: 0x7523
+  # Pick the CH340 by USB port when there are several ("" = any).
+  usb_path: ""
+  # Optional, unset by default. Each set field overrides the theme's led_config;
+  # the API (`s1panel led set`) overrides both until reset/reload/restart.
+  # theme: breathing        # rainbow | breathing | colors | off | auto | ignore, or 1..6
+  # intensity: 3            # 1..5
+  # speed: 3                # 1..5
+
+fonts:
+  # Where font files are searched (recursively).
+  dirs: [/usr/share/fonts]
+  # Family used when a theme asks for an unknown one.
+  fallback: Arial
+  # Extra/overriding family -> files mappings. Built in: Arial, sans-serif, Helvetica,
+  # Courier New, Times New Roman, Verdana, Georgia, Garamond, monospace.
+  families: {}
+  #   MyFont:
+  #     regular: MyFont-Regular.ttf
+  #     bold: MyFont-Bold.ttf
+  #     italic: MyFont-Italic.ttf
+  #     bold_italic: MyFont-BoldItalic.ttf
+
+icons:
+  # Local icon directories, searched first: <dir>/<set>/<name>.svg
+  dirs: [/usr/share/s1panel/icons, /etc/s1panel/icons]
+  # Where downloaded icons are stored.
+  cache: /var/cache/s1panel/icons
+  # Download missing icons from api.iconify.design (in the background).
+  online: true
+
+# Working directory of exec sensor commands; relative paths (bin/x.sh) resolve here.
+# Bare command names are looked up in PATH as usual.
+scripts_dir: /usr/share/s1panel
+
+reload:
+  # Reload automatically when the config or theme file changes (SIGHUP always reloads).
+  watch: false
+  # Wait this long after the last change before reloading.
+  debounce: 2s
+
+api:
+  # Control API used by `s1panel <command>` (status, theme, led, next, pause...).
+  enabled: true
+  # Socket path with optional octal mode (PATH:MODE, default mode 0660), or host:port.
+  listen: /run/s1panel/api.sock
+  # Bearer token; "" = no auth (a warning is logged for TCP).
+  token: ""
+
+# Sensors: none by default. Each entry has a "type" plus type-specific fields.
+# Widgets reference sensors by name: clock, calendar, cpu_usage, ..., network_<iface>,
+# space_<name>, exec_<name>, systemd_<name>, weather_<name>...
+sensors: []
+#  - type: clock
+#  - type: calendar
+#  - type: cpu_usage
+#    history: 300           # samples kept for charts
+#  - type: cpu_temp
+#    history: 300
+#    fahrenheit: false
+#  - type: cpu_power
+#    history: 300
+#  - type: memory
+#    history: 300
+#  - type: network
+#    interface: auto        # default route interface -> sensor "network_auto";
+#                           # a name (enp1s0, wg0) -> sensor "network_<name>"
+#    history: 300
+#    scaling: 1.5           # chart max = peak * scaling (capped at link speed)
+#  - type: space
+#    mount_point: /
+#    name: root             # default: "root" for /, else the mount point
+#    history: 300
+#  - type: exec
+#    name: uptime           # required; sensor is exec_<name>
+#    command: uptime -p     # required; run with sh -c in scripts_dir
+#    timeout: 5000          # ms
+#    csv: false             # parse output as CSV (first line = headers)
+#    separator: ";"         # CSV separator
+#    lines: 100             # raw mode: keep the last N lines (0 = all)
+#  - type: systemd
+#    name: default
+#    services: [ssh.service]
+#    strip_prefix: ""
+#  - type: weather
+#    name: nyc              # city
+#    country: US
+#    forecast: 0            # 0 = today .. 7
+#    # imperial: true       # default: true when country is US

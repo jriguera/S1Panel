@@ -1,0 +1,52 @@
+themes:
+  dirs: [examples/themes/simple_demo]
+  default: portrait_simple
+
+sensors:
+  - type: clock
+  - type: calendar
+  - type: cpu_usage
+  - type: cpu_temp
+  - type: cpu_power
+  - type: memory
+  - type: space
+    mount_point: /
+  - type: network
+    interface: enp4s0
+  - type: weather
+    name: nyc
+    country: US
+    forecast: 0
+  - type: weather
+    name: nyc
+    country: US
+    forecast: 1
+  # - type: exec
+  #   name: uptime
+  #   command: uptime -p
+  #   timeout: 5000
+  # - type: systemd
+  #   name: default
+  #   services: [ssh.service]
+  #   strip_prefix: ""
+
+# LED strip. Each of theme/intensity/speed is optional: when set it overrides the
+# theme JSON's led_config for that field; the API (`s1panel led set`) overrides both
+# until `s1panel led reset`, a reload or a restart.
+led:
+  enabled: true
+  # theme: breathing   # rainbow | breathing | colors | off | auto, or 1..5
+  # intensity: 3       # 1..5
+  # speed: 3           # 1..5
+
+# Control API (HTTP/JSON), also used by `s1panel` when it acts as a client.
+# listen: a socket path (contains '/') with an optional octal mode suffix
+#   (PATH:MODE, default 0660), or host:port for TCP.
+# The socket's owner/group are those of the user running the daemon; to let other
+# users in, run it with that group (e.g. systemd Group=) or use a setgid directory.
+# Without `token`, TCP is unauthenticated (a warning is logged).
+api:
+  enabled: true
+  listen: /run/s1panel/api.sock:0660
+  # listen: 127.0.0.1:8686
+  # token: change-me

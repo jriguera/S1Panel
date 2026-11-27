@@ -1,6 +1,6 @@
 # s1panel
 
-Go rewrite of the s1panel server from
+Go rewrite of the s1panel project from
 [tjaworski/AceMagic-S1-LED-TFT-Linux](https://github.com/tjaworski/AceMagic-S1-LED-TFT-Linux)
 (LCD and LED strip of the AceMagic S1 mini PC). Themes are compatible with upstream; the
 daemon config is a new YAML file. Licensed under the GPL-3.0, like upstream (see `LICENSE`).
@@ -17,6 +17,13 @@ daemon config is a new YAML file. Licensed under the GPL-3.0, like upstream (see
 s1panel --config examples/system.yaml
 s1panel render --config examples/simple_demo.yaml --screen 1 --out s1.png
 ```
+
+Renders of the `system` theme (regenerate with `make render`):
+
+| | | | |
+|---|---|---|---|
+| [![Date and time](renders/system/s3.png)](renders/system/s3.png) | [![System monitor](renders/system/s12.png)](renders/system/s12.png) | [![Services](renders/system/s6.png)](renders/system/s6.png) | [![Failed units](renders/system/s9.png)](renders/system/s9.png) |
+| [![System logs](renders/system/s10.png)](renders/system/s10.png) | [![Filesystems](renders/system/s11.png)](renders/system/s11.png) | [![Network](renders/system/s100.png)](renders/system/s100.png) | |
 
 Linux only. Status: phases 1–4 done. Implemented so far:
 

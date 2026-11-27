@@ -1,0 +1,20 @@
+# Config for the upstream demo theme (examples/themes/simple_demo).
+# Paths are relative to the repo root: `s1panel --config examples/simple_demo.yaml`.
+themes:
+  dirs: [examples/themes/simple_demo]
+  default: portrait_simple
+
+icons:
+  cache: /tmp/icons
+
+sensors:
+  - type: clock
+  - type: calendar
+  - type: cpu_usage
+  - type: cpu_temp
+  - type: cpu_power
+  - type: memory
+  - type: network
+  - type: space
+    name: root
+    mount_point: /

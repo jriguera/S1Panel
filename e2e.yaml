@@ -1,0 +1,10 @@
+themes:
+  dirs: [examples/themes/system]
+  default: portrait
+lcd:
+  enabled: false
+led:
+  enabled: false
+scripts_dir: .
+api:
+  listen: /tmp/s1.sock

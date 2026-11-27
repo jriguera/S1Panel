@@ -1,0 +1,51 @@
+# Config for the example "system" theme (examples/themes/system).
+# Paths are relative to the repo root: `s1panel --config examples/system.yaml`.
+themes:
+  dirs: [examples/themes/system]
+  default: portrait
+
+icons:
+  cache: /tmp/icons
+
+sensors:
+  - type: clock
+  - type: calendar
+  - type: uptime
+  - type: cpu_usage
+  - type: cpu_temp
+  - type: cpu_power
+  - type: memory
+  - type: load
+    history: 16
+    interval: 5m
+  - type: top_procs
+  - type: journal
+    lines: 33
+  - type: systemd
+    name: failed
+    failed: true
+  - type: space
+    name: root
+    mount_point: /
+  - type: space
+    name: persist
+    mount_point: /
+  - type: space
+    name: p2p
+    mount_point: /
+  - type: space
+    name: nix
+    mount_point: /
+  - type: network
+    interface: auto
+  - type: weather
+    name: nyc
+    country: US
+    forecast: 0
+  - type: weather
+    name: nyc
+    country: US
+    forecast: 1
+  - type: systemd
+    name: p2p
+    services: [ssh.service, cron.service, dbus.service, systemd-journald.service, systemd-udevd.service]
